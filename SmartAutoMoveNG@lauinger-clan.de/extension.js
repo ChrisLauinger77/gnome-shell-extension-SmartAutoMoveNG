@@ -861,7 +861,10 @@ export default class SmartAutoMoveNG extends Extension {
     }
 
     _windowDataEqual(sw1, sw2) {
-        return JSON.stringify(sw1) === JSON.stringify(sw2);
+        // last_seen is refreshed on every _windowData() call; comparing it would make
+        // every window signal look like a change and queue a redundant settings write.
+        const withoutLastSeen = (key, value) => (key === "last_seen" ? undefined : value);
+        return JSON.stringify(sw1, withoutLastSeen) === JSON.stringify(sw2, withoutLastSeen);
     }
 
     _windowNewerThan(win, age) {

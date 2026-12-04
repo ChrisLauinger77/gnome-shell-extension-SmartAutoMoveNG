@@ -342,3 +342,30 @@ test("retries a skipped Cider popup when its miniplayer title arrives and remove
     assert.equal(extension._provisionalPictureInPictureWindows.size, 0);
     assert.equal(mini.handlers.size, 0);
 });
+
+test("does not queue a save when only last_seen differs", () => {
+    const extension = new extensionModule.namespace.default();
+    let queuedSaves = 0;
+    const stored = { ...savedWindow, title: "Inbox", hash: 7, occupied: true, last_seen: 1000 };
+    let current = { ...stored, last_seen: 2000 };
+    Object.assign(extension, {
+        _savedWindows: { app: [stored] },
+        _debug() {},
+        _queueSaveSettings() {
+            queuedSaves += 1;
+        },
+        _windowSectionHash: () => "app",
+        _windowHash: () => 7,
+        _windowData: () => current,
+    });
+    const win = {};
+
+    assert.equal(extension._updateSavedWindow(win), true);
+    assert.equal(queuedSaves, 0);
+    assert.equal(extension._savedWindows.app[0], stored);
+
+    current = { ...stored, title: "(1) Inbox", last_seen: 3000 };
+    assert.equal(extension._updateSavedWindow(win), true);
+    assert.equal(queuedSaves, 1);
+    assert.equal(extension._savedWindows.app[0], current);
+});
