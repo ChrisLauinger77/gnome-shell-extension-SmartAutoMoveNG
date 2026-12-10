@@ -2,13 +2,19 @@
 
 import * as Common from "../SmartAutoMoveNG@lauinger-clan.de/lib/common.js";
 
+function assert(condition, details) {
+    if (!condition) {
+        throw new Error(details === undefined ? "Assertion failed" : `Assertion failed: ${JSON.stringify(details)}`);
+    }
+}
+
 const pictureInPictureRole = Common.WINDOW_ROLE_PICTURE_IN_PICTURE;
 
-console.assert(Common.firefoxPictureInPictureEvidence(false, true, true, false, false));
-console.assert(!Common.firefoxPictureInPictureEvidence(false, true, true, false, true));
-console.assert(!Common.firefoxPictureInPictureEvidence(false, false, false, true, false));
+assert(Common.firefoxPictureInPictureEvidence(false, true, true, false, false));
+assert(!Common.firefoxPictureInPictureEvidence(false, true, true, false, true));
+assert(!Common.firefoxPictureInPictureEvidence(false, false, false, true, false));
 
-console.assert(
+assert(
     Common.pictureInPictureWindowRole(
         "firefox",
         "PictureInPicture",
@@ -19,27 +25,27 @@ console.assert(
         "Bild-in-Bild"
     ) === pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("firefox-esr", null, true, true, false, false, "Bild-in-Bild") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("firefox", null, true, true, false, false, "Bild-im-Bild") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("firefox", null, true, true, false, false, "Mozilla Firefox") === null
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("firefox", null, true, false, false, false, "Library") === null
 );
-console.assert(Common.pictureInPictureWindowRole("firefox", null, false, false, false, false, "Popup") === null);
-console.assert(Common.pictureInPictureWindowRole("firefox", null, true, true, false, false, "") === null);
-console.assert(
+assert(Common.pictureInPictureWindowRole("firefox", null, false, false, false, false, "Popup") === null);
+assert(Common.pictureInPictureWindowRole("firefox", null, true, true, false, false, "") === null);
+assert(
     Common.pictureInPictureWindowRole("google-chrome", null, true, false, true, true, "Picture in picture") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole(
         "chromium",
         "PictureInPictureWindow",
@@ -50,25 +56,25 @@ console.assert(
         "Video"
     ) === pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("Brave-browser", null, true, false, true, true, "Video") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("microsoft-edge-stable", null, true, false, true, true, "Video") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("Opera", null, true, false, true, true, "Video") === pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("vivaldi-stable", null, true, false, true, true, "Video") ===
         pictureInPictureRole
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole("google-chrome", null, true, false, true, false, "Video") === null
 );
-console.assert(
+assert(
     Common.pictureInPictureWindowRole(
         "org.gnome.Nautilus",
         "PictureInPicture",
@@ -80,22 +86,22 @@ console.assert(
     ) === null
 );
 
-console.assert(JSON.stringify(Common.parseJsonObject('{"window": []}')) === '{"window":[]}');
+assert(JSON.stringify(Common.parseJsonObject('{"window": []}')) === '{"window":[]}');
 
 let parseError = null;
-console.assert(
+assert(
     JSON.stringify(
         Common.parseJsonObject("not JSON", (error) => {
             parseError = error;
         })
     ) === "{}"
 );
-console.assert(parseError instanceof SyntaxError);
-console.assert(JSON.stringify(Common.parseJsonObject("[]")) === "{}");
+assert(parseError instanceof SyntaxError);
+assert(JSON.stringify(Common.parseJsonObject("[]")) === "{}");
 
 function assertScore(sw, query, want_score) {
     const score = Common.scoreWindow(sw, query);
-    console.assert(want_score === score, {
+    assert(want_score === score, {
         want_score: want_score,
         score: score,
         sw: sw,
@@ -118,7 +124,7 @@ assertScore({ title: "user@host: ~", occupied: true }, { title: "user@host: ~", 
 
 function assertFoundWindow(saved_windows, wsh, query, threshold, want_found) {
     const [found, best_score] = Common.findSavedWindow(saved_windows, wsh, query, threshold);
-    console.assert(want_found === found, {
+    assert(want_found === found, {
         want_found: want_found,
         found: found,
         best_score: best_score,
@@ -197,7 +203,7 @@ assertFoundWindow(
 
 function assertFoundOverride(overrides, wsh, sw, threshold, want_found) {
     const found = Common.findOverride(overrides, wsh, sw, threshold);
-    console.assert(JSON.stringify(want_found) === JSON.stringify(found), {
+    assert(JSON.stringify(want_found) === JSON.stringify(found), {
         want_found: want_found,
         found: found,
         overrides: overrides,
@@ -246,7 +252,7 @@ function assertMatchedWindow(
         occupied,
         windowRole
     );
-    console.assert(want_swi === swi && JSON.stringify(want_sw) === JSON.stringify(sw), {
+    assert(want_swi === swi && JSON.stringify(want_sw) === JSON.stringify(sw), {
         want_swi: want_swi,
         swi: swi,
         want_sw: want_sw,
@@ -384,7 +390,7 @@ assertMatchedWindow(
 
 function assertMatchingSavedWindow(saved_windows, wsh, want_swi, want_sw, windowRole = undefined) {
     const [swi, sw] = Common.matchingSavedWindow(saved_windows, wsh, windowRole);
-    console.assert(want_swi === swi && JSON.stringify(want_sw) === JSON.stringify(sw), {
+    assert(want_swi === swi && JSON.stringify(want_sw) === JSON.stringify(sw), {
         want_swi: want_swi,
         swi: swi,
         want_sw: want_sw,
@@ -519,7 +525,7 @@ assertMatchingSavedWindow(
     pictureInPictureRole
 );
 
-console.assert(
+assert(
     Common.hasSavedPictureInPictureTitle(
         {
             firefox: [
@@ -531,7 +537,7 @@ console.assert(
         "Bild-im-Bild"
     )
 );
-console.assert(
+assert(
     !Common.hasSavedPictureInPictureTitle(
         {
             firefox: [
@@ -543,7 +549,7 @@ console.assert(
         "Library"
     )
 );
-console.assert(
+assert(
     !Common.hasSavedPictureInPictureTitle(
         {
             gimp: [
@@ -566,8 +572,8 @@ console.assert(
         firefox: [{ title: "Bild-im-Bild", window_role: pictureInPictureRole }],
         chromium: [{ title: "Video", window_role: pictureInPictureRole }],
     };
-    console.assert(Common.cleanupInvalidPictureInPictureRoles(savedWindows));
-    console.assert(
+    assert(Common.cleanupInvalidPictureInPictureRoles(savedWindows));
+    assert(
         JSON.stringify(savedWindows) ===
             JSON.stringify({
                 gimp: [{ title: "GNU Image Manipulation Program" }],
@@ -576,7 +582,7 @@ console.assert(
                 chromium: [{ title: "Video", window_role: pictureInPictureRole }],
             })
     );
-    console.assert(!Common.cleanupInvalidPictureInPictureRoles(savedWindows));
+    assert(!Common.cleanupInvalidPictureInPictureRoles(savedWindows));
 }
 
 function createStringSetting(initialValue) {
@@ -601,7 +607,7 @@ function createStringSetting(initialValue) {
 
     Common.cleanupNonOccupiedWindows(settings);
 
-    console.assert(settings.get_string() === malformedValue, settings.get_string());
+    assert(settings.get_string() === malformedValue, settings.get_string());
 }
 
 {
@@ -610,7 +616,7 @@ function createStringSetting(initialValue) {
 
     Common.cleanupStaleSavedWindows(settings);
 
-    console.assert(settings.get_string() === malformedValue, settings.get_string());
+    assert(settings.get_string() === malformedValue, settings.get_string());
 }
 
 {
@@ -627,7 +633,7 @@ function createStringSetting(initialValue) {
 
     Common.cleanupStaleSavedWindows(settings, 30, now);
 
-    console.assert(
+    assert(
         settings.get_string() ===
             JSON.stringify({
                 recent: [{ title: "Recent", occupied: false, last_seen: now - 29 * dayMs }],
@@ -650,7 +656,7 @@ function createStringSetting(initialValue) {
 
     Common.cleanupStaleSavedWindows(settings, {}, {});
 
-    console.assert(
+    assert(
         settings.get_string() ===
             JSON.stringify({
                 recent: [{ title: "Recent", occupied: false, last_seen: now - 29 * dayMs }],
@@ -671,7 +677,7 @@ function createStringSetting(initialValue) {
 
     Common.cleanupStaleSavedWindows(settings, -1, now);
 
-    console.assert(
+    assert(
         settings.get_string() ===
             JSON.stringify({
                 recent: [{ title: "Recent", occupied: false, last_seen: now - dayMs / 2 }],
@@ -683,12 +689,12 @@ function createStringSetting(initialValue) {
 
 // Cider's miniplayer uses the PiP slot without relying on floating/sticky state.
 for (const title of ["Cider - Mini Player", "Cider - Miniplayer"]) {
-    console.assert(Common.pictureInPictureWindowRole("cider", null, true, false, false, false, title) === pictureInPictureRole);
-    console.assert(Common.pictureInPictureWindowRole("Cider", null, false, false, true, false, title) === pictureInPictureRole);
-    console.assert(Common.pictureInPictureWindowRole("other-app", null, true, true, true, true, title) === null);
+    assert(Common.pictureInPictureWindowRole("cider", null, true, false, false, false, title) === pictureInPictureRole);
+    assert(Common.pictureInPictureWindowRole("Cider", null, false, false, true, false, title) === pictureInPictureRole);
+    assert(Common.pictureInPictureWindowRole("other-app", null, true, true, true, true, title) === null);
 }
 for (const title of ["Cider", "Cider Settings", "", null]) {
-    console.assert(Common.pictureInPictureWindowRole("cider", null, true, true, true, true, title) === null);
+    assert(Common.pictureInPictureWindowRole("cider", null, true, true, true, true, title) === null);
 }
 {
     const savedWindows = {
@@ -697,15 +703,15 @@ for (const title of ["Cider", "Cider Settings", "", null]) {
             { title: "Cider - Mini Player", occupied: false, window_role: pictureInPictureRole },
         ],
     };
-    console.assert(!Common.cleanupInvalidPictureInPictureRoles(savedWindows));
-    console.assert(Common.hasSavedPictureInPictureTitle(savedWindows, "cider", "Cider - Mini Player"));
-    console.assert(!Common.hasSavedPictureInPictureTitle(savedWindows, "cider", "Cider"));
+    assert(!Common.cleanupInvalidPictureInPictureRoles(savedWindows));
+    assert(Common.hasSavedPictureInPictureTitle(savedWindows, "cider", "Cider - Mini Player"));
+    assert(!Common.hasSavedPictureInPictureTitle(savedWindows, "cider", "Cider"));
     // A zero title threshold must still never cross the normal/miniplayer boundary.
-    console.assert(Common.matchedWindow(savedWindows, {}, "cider", "Cider", 0, false, pictureInPictureRole)[0] === 1);
-    console.assert(Common.matchedWindow(savedWindows, {}, "cider", "Cider - Mini Player", 0, false, null)[0] === 0);
-    console.assert(Common.matchingSavedWindow(savedWindows, "cider", null)[0] === 0);
-    console.assert(Common.matchingSavedWindow(savedWindows, "cider", pictureInPictureRole)[0] === 1);
+    assert(Common.matchedWindow(savedWindows, {}, "cider", "Cider", 0, false, pictureInPictureRole)[0] === 1);
+    assert(Common.matchedWindow(savedWindows, {}, "cider", "Cider - Mini Player", 0, false, null)[0] === 0);
+    assert(Common.matchingSavedWindow(savedWindows, "cider", null)[0] === 0);
+    assert(Common.matchingSavedWindow(savedWindows, "cider", pictureInPictureRole)[0] === 1);
     // Recognize an older miniplayer entry even if it has no explicit role yet.
     delete savedWindows.cider[1].window_role;
-    console.assert(Common.matchingSavedWindow(savedWindows, "cider", pictureInPictureRole)[0] === 1);
+    assert(Common.matchingSavedWindow(savedWindows, "cider", pictureInPictureRole)[0] === 1);
 }

@@ -2,10 +2,10 @@
     "name": "gnome-shell-extension-smart-auto-move-ng",
     "version": "51.4.1",
     "description": "Smart Auto Move learns the position, size, and workspace of your application windows and restores them on subsequent launches. Supports Wayland.",
-    "main": "SmartAutoMoveNG@lauinger-clan.de/extension.js",
+    "private": true,
     "scripts": {
         "lint": "eslint .",
-        "test": "echo \"Error: no test specified\" && exit 1"
+        "test": "node --experimental-vm-modules --test test/common.test.js test/restore.test.js"
     },
     "repository": {
         "type": "git",
@@ -18,7 +18,7 @@
         "workspace"
     ],
     "author": "Chris Lauinger",
-    "license": "GPL-3.0",
+    "license": "GPL-3.0-only",
     "bugs": {
         "url": "https://github.com/ChrisLauinger77/gnome-shell-extension-SmartAutoMoveNG/issues"
     },
@@ -30,6 +30,9 @@
         "@microsoft/eslint-formatter-sarif": "3.1.0",
         "eslint": "^10.0.0",
         "typescript": "latest"
+    },
+    "engines": {
+        "node": "^20.19.0 || ^22.13.0 || >=24"
     },
     "type": "module",
     "overrides": {

@@ -37,7 +37,7 @@ current release's `shell-version` list. Do not narrow the badge to match
   `prefs.js`.
 - `SmartAutoMoveNG@lauinger-clan.de/metadata.json`: extension metadata,
   supported shell versions, release version, gettext domain, and schema id.
-- `test/common.test.js`: lightweight `console.assert` coverage for the pure
+- `test/common.test.js`: lightweight assertion coverage for the pure
   helpers in `lib/common.js`.
 - `test/restore.test.js`: Node test-runner coverage for restore behavior in
   `extension.js`, loaded with stubbed GNOME Shell modules.
@@ -55,6 +55,8 @@ current release's `shell-version` list. Do not narrow the badge to match
 
 - `./smartautomoveng.sh install-dependencies`: install the locked JavaScript dependencies.
 - `npm run lint`: run ESLint across the repository.
+- `npm test`: run the common helper and restore tests with Node.js. See
+  `package.json` for supported Node.js versions.
 - `./smartautomoveng.sh zip`: build
   `SmartAutoMoveNG@lauinger-clan.de.shell-extension.zip`.
 - `./smartautomoveng.sh install`: build if needed, install, and enable the
@@ -66,8 +68,7 @@ current release's `shell-version` list. Do not narrow the badge to match
   `package.json` version against `metadata.json` `version-name` (requires `jq`).
 - `./smartautomoveng.sh setup-hooks`: enable the hooks in `.githooks/`.
 - `node test/common.test.js` (or `gjs -m test/common.test.js`): run the common
-  helper assertions; failures are printed as `Assertion failed` without a
-  non-zero exit code.
+  helper assertions independently. A failed assertion exits nonzero.
 - `node --experimental-vm-modules test/restore.test.js`: run the restore tests.
 
 Run `./smartautomoveng.sh install-dependencies` after pulling or rebasing remote
@@ -75,8 +76,6 @@ changes that modify `package-lock.json`, particularly Renovate updates.
 
 Notes:
 
-- `npm test` is currently a placeholder that exits with failure. Do not present
-  it as a passing validation command unless it has been fixed.
 - Packaging requires GNOME tooling such as `gnome-extensions`; translation
   updates require gettext tools such as `xgettext`, `msgmerge`, and `msgattrib`.
 - The GitHub release workflow builds with `dbus-run-session -- ./smartautomoveng.sh zip`.
