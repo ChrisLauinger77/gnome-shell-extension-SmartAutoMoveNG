@@ -3,7 +3,7 @@ name: Release Extension
 on:
     push:
         tags:
-            - "v*" # Reacts to v48.1, v49.0, etc.
+            - "v*"
     workflow_dispatch:
         inputs:
             do_ego_upload:
@@ -15,78 +15,17 @@ permissions:
     contents: read
 
 jobs:
-    build:
-        runs-on: ubuntu-latest
-        steps:
-            - name: Checkout code
-              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
-              with:
-                  persist-credentials: false
-
-            - name: Install dependencies
-              run: |
-                  sudo apt-get update
-                  sudo apt-get install -y gnome-shell gnome-shell-extensions gettext zip unzip libglib2.0-dev dbus
-
-            - name: Build extension
-              run: |
-                  set -e
-                  dbus-run-session -- ./smartautomoveng.sh zip
-
-            - name: Verify Build Output
-              run: |
-                  if [ ! -f SmartAutoMoveNG@lauinger-clan.de.shell-extension.zip ]; then
-                    echo "Build failed! Extension ZIP file missing."
-                    exit 1
-                  fi
-
-            - name: Upload Build Artifact
-              uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-              with:
-                  name: extension-build
-                  path: ./SmartAutoMoveNG@lauinger-clan.de.shell-extension.zip
-                  if-no-files-found: error
-
     release:
-        needs: build
-        if: startsWith(github.ref, 'refs/tags/v')
-        runs-on: ubuntu-latest
+        # The release job of the called workflow needs contents: write.
         permissions:
             contents: write
-        steps:
-            - name: Download Build Artifact
-              uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-              with:
-                  name: extension-build
-
-            - name: Create GitHub Release
-              env:
-                  GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-                  GH_REPO: ${{ github.repository }}
-                  RELEASE_TAG: ${{ github.ref_name }}
-              run: |
-                  gh release create "$RELEASE_TAG" \
-                    --verify-tag \
-                    --generate-notes \
-                    ./SmartAutoMoveNG@lauinger-clan.de.shell-extension.zip
-
-    ego:
-        needs: [build, release]
-        # A manual upload from a branch has no GitHub release job.
-        if: >-
-            ${{ !cancelled() && needs.build.result == 'success' &&
-                (needs.release.result == 'success' || (needs.release.result == 'skipped' && inputs.do_ego_upload)) }}
-        runs-on: ubuntu-latest
-        permissions: {}
-        steps:
-            - name: Download Build Artifact
-              uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-              with:
-                  name: extension-build
-
-            - name: EGO Upload
-              uses: fire-man-x/gnome-shell-extension-uploader@6e6c1e39b0eafe3269a272b92e0b04b3f7165555 # v2
-              with:
-                  gnome_username: ${{ secrets.EGO_USERNAME }}
-                  gnome_password: ${{ secrets.EGO_PASSWORD }}
-                  extension_zip_file: ./SmartAutoMoveNG@lauinger-clan.de.shell-extension.zip
+        uses: ChrisLauinger77/ChrisLauinger77/.github/workflows/gnome-extension-release.yml@f7efd0124e8fd5a0bc9b1d63f55c72f186f38c08 # v1.0.0
+        with:
+            build-script: "./smartautomoveng.sh"
+            extension-uuid: "SmartAutoMoveNG@lauinger-clan.de"
+            do-ego-upload: ${{ inputs.do_ego_upload == true }}
+            run-version-check: true
+            check-tag-version: true
+        secrets:
+            EGO_USERNAME: ${{ secrets.EGO_USERNAME }}
+            EGO_PASSWORD: ${{ secrets.EGO_PASSWORD }}
